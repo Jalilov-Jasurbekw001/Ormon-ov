@@ -1,4 +1,6 @@
-import { plants, seasons, team, gallery, layers, filterItems, siteSections, notices } from "./content.js";
+import { filterItems } from "./content.js";
+import { getPublished } from "./cms-api.js";
+import { defaults, mergeContent, localizeCollection, applyContent, safeImage } from "./cms-model.js";
 import { icon, hydrateIcons } from "./icons.js";
 import { translate, languageFrom, translateDocument } from "./translations.js";
 let storedLanguage="uz";try{storedLanguage=localStorage.getItem("ormon-language")||"uz";}catch{}
@@ -6,6 +8,9 @@ const language=languageFrom(location.href,storedLanguage);
 const t=text=>translate(text,language);
 document.documentElement.lang=language;
 translateDocument(document,language);
+let cms=defaults();
+try{const row=await getPublished();if(row){cms=mergeContent(row.data);applyContent(document,cms,language);}}catch(error){console.warn('CMS is unavailable; bundled content is shown.',error.message);}
+const [plants,seasons,team,gallery,layers,siteSections,notices]=['plants','seasons','team','gallery','layers','siteSections','notices'].map(key=>localizeCollection(cms,key,language));
 for(const btn of document.querySelectorAll("[data-lang]")){
   btn.setAttribute("aria-pressed",String(btn.dataset.lang===language));
   btn.addEventListener("click",()=>{if(btn.dataset.lang===language)return;try{localStorage.setItem("ormon-language",btn.dataset.lang);}catch{}const url=new URL(location.href);url.searchParams.set("lang",btn.dataset.lang);location.assign(url.href);});
@@ -19,7 +24,7 @@ const element = (tag, className, text) => {
   return node;
 };
 const photo = (name, alt) => {
-  const img = element("img");img.src="assets/"+name+".webp";img.alt=t(alt);img.loading="lazy";img.decoding="async";img.width=768;img.height=432;return img;
+  const img = element("img");img.src=safeImage(name)||"assets/landscape.webp";img.alt=t(alt);img.loading="lazy";img.decoding="async";img.width=768;img.height=432;return img;
 };
 const button = (label, className, handler, glyph) => {
   const b=element("button",className,label);b.type="button";if(glyph)b.append(icon(glyph));b.addEventListener("click",handler);return b;
@@ -29,7 +34,7 @@ const dialog=$("detail-dialog"),searchDialog=$("site-search-dialog");
 let lastFocus, galleryIndex=-1, closingForNavigation=false;
 function plantSpecs(item){
   const dl=element("dl","plant-specs");
-  for(const [label,value] of [["Turi",item.form],["Maqsad",item.purpose],["Zaxira","Tasdiqlanadi"],["Narx","So‘rov asosida"]]){
+  for(const [label,value] of [["Turi",item.form],["Maqsad",item.purpose],["Zaxira",item.stock||"Tasdiqlanadi"],["Narx",item.price||"So‘rov asosida"]]){
     const group=element("div");group.append(element("dt","",label),element("dd","",value));dl.append(group);
   }
   return dl;
@@ -44,11 +49,11 @@ function inquire(item){
 function showDetail(item,type){
   if(!dialog.open) lastFocus=document.activeElement;
   const area=$("dialog-content");area.replaceChildren();
-  if(item.image)area.append(photo(item.image,t(item.name)+" — "+t("Namunaviy tasvir")));
+  if(item.image)area.append(photo(item.image,t(item.name)+(item.imageCredit?" — "+t(item.imageCredit):"")));
   const body=element("div","dialog-body");
   if(item.category)body.append(element("div","dialog-meta",t(item.category)+(item.latin?" · "+item.latin:"")));
   const heading=element("h2","",item.name);heading.id="dialog-title";
-  body.append(heading,element("p","",item.details||item.description||"Namunaviy tasvir. Xo‘jalikning haqiqiy fotosurati emas."));
+  body.append(heading,element("p","",item.details||item.description||item.imageCredit||""));
   if(type==="plant"){
     body.append(plantSpecs(item),button("So‘rov tayyorlash","btn primary",()=>inquire(item),"arrow"));
   }
@@ -83,7 +88,7 @@ function setupFilter(items,filterId,listId,render,searchId,resultId){
 }
 setupFilter(plants,"plant-filters","plant-list",item=>{
   const article=element("article","item-card"),media=element("div","item-media");
-  media.append(photo(item.image,t(item.name)+" — "+t("Namunaviy tasvir")),element("span","tag",item.category));article.append(media);
+  media.append(photo(item.image,t(item.name)+(item.imageCredit?" — "+t(item.imageCredit):"")),element("span","tag",item.category));article.append(media);
   const body=element("div","item-body"),heading=element("div","item-title");
   heading.append(element("h3","",item.name),element("span","plant-latin",item.latin));
   body.append(heading,element("p","",item.description),plantSpecs(item));
@@ -92,16 +97,16 @@ setupFilter(plants,"plant-filters","plant-list",item=>{
   body.append(actions);article.append(body);return article;
 },"plant-search","plant-result");
 $("season-list").append(...seasons.map(item=>{
-  const card=element("article","season-card");card.append(photo(item.image,t(item.name)+" — "+t("Namunaviy tasvir")),element("span","period",item.period),element("h3","",item.name),element("p","",item.description));return card;
+  const card=element("article","season-card");card.append(photo(item.image,t(item.name)+(item.imageCredit?" — "+t(item.imageCredit):"")),element("span","period",item.period),element("h3","",item.name),element("p","",item.description));return card;
 }));
 setupFilter(team,"team-filters","team-list",item=>{
-  const card=element("article","team-card"),avatar=element("span","avatar");avatar.append(icon("user"));
+  const card=element("article","team-card"),avatar=element("span","avatar");if(item.image)avatar.append(photo(item.image,t(item.name)));else avatar.append(icon("user"));
   card.append(avatar,element("span","team-category",item.category),element("h3","",item.name),element("p","",item.description));
   const footer=element("div","team-card-footer");footer.append(element("span","","Ish yo‘nalishi"),button("Batafsil","",()=>showDetail(item,"team"),"arrow"));card.append(footer);return card;
 },"team-search","team-result");
 setupFilter(gallery,"gallery-filters","gallery-list",item=>{
   const b=button("","gallery-card",()=>showDetail(item,"gallery")),caption=element("span","gallery-caption"),labels=element("span");
-  labels.append(element("span","",item.name),element("small","gallery-category",item.category));caption.append(labels,icon("expand"));b.append(photo(item.image,t(item.name)+" — "+t("Namunaviy tasvir")),caption);return b;
+  labels.append(element("span","",item.name),element("small","gallery-category",item.category));caption.append(labels,icon("expand"));b.append(photo(item.image,t(item.name)+(item.imageCredit?" — "+t(item.imageCredit):"")),caption);return b;
 },null,"gallery-result");
 layers.forEach((layer,index)=>{
   const b=button("","layer",()=>{$("map-controls").querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn===b)));$("map-title").textContent=t(layer.name);$("map-description").textContent=t(layer.description);});

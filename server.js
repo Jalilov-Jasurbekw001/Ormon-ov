@@ -7,7 +7,7 @@ const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8"
 createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,"http://localhost");
-    const path=resolve(root,"."+decodeURIComponent(url.pathname==="/"?"/index.html":url.pathname));
+    const path=resolve(root,"."+decodeURIComponent(url.pathname==="/"?"/index.html":url.pathname==="/admin"?"/admin.html":url.pathname));
     if(!path.startsWith(root.endsWith(sep)?root:root+sep)||!types[extname(path)]||/\/\./.test(path.slice(root.length)))throw Error("Not found");
     const data=await readFile(path);
     res.writeHead(200,{"Content-Type":types[extname(path)],"X-Content-Type-Options":"nosniff"});

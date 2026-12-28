@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#163929">
+<title>Boshqaruv paneli · O‘rmon-ov</title><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="admin.css"><script type="module" src="admin.js"></script>
+</head>
+<body>
+<div id="login" class="login-shell">
+ <div class="login-art"><a href="/" class="login-brand"><img src="assets/favicon.svg" alt=""> O‘RMON · OV</a><div><p class="kicker">Qorovulbozor davlat o‘rmon xo‘jaligi</p><h1>Tabiatga e’tibor.<br>Raqamli boshqaruv.</h1><p>Veb-sayt kontentini yagona tizimda boshqaring.</p></div></div>
+ <main class="login-main"><div class="login-box"><div class="lock">◈</div><h2>Administrator kirishi</h2><p>Faqat ruxsat berilgan xodimlar uchun.</p><form id="login-form"><label>Email<input name="email" type="email" autocomplete="username" placeholder="admin@example.uz" required></label><label>Parol<input name="password" type="password" autocomplete="current-password" placeholder="Parolingizni kiriting" required></label><button class="primary" type="submit">Kirish <span>→</span></button><p id="login-status" class="status" role="alert"></p></form><a class="back" href="/">← Asosiy saytga qaytish</a></div></main>
+</div>
+<div id="dashboard" class="dashboard" hidden>
+ <aside class="sidebar">
+  <div class="brand"><img src="assets/favicon.svg" alt=""><div><strong>O‘rmon · ov</strong><small>Kontent boshqaruvi</small></div></div>
+  <p class="nav-caption">BOSHQARUV</p><nav id="navigation" aria-label="Admin menyusi"></nav>
+  <div class="sidebar-bottom"><a href="/" target="_blank" rel="noopener">↗ Saytni ko‘rish</a><button id="logout">Tizimdan chiqish</button></div>
+ </aside>
+ <div class="workspace">
+  <header class="top"><button id="sidebar-toggle" aria-label="Menyu" aria-expanded="false">☰</button><span class="breadcrumb">Kontent boshqaruvi <b>/</b> <span id="breadcrumb">Umumiy ko‘rinish</span></span><div class="profile"><span class="online"></span><span id="account">Administrator</span></div></header>
+  <main class="main"><div class="page-heading"><div><p class="kicker">O‘RMON-OV ADMIN</p><h1 id="page-title">Umumiy ko‘rinish</h1><p id="page-description">Sayt ma’lumotlarini boshqaring va nashr qiling.</p></div><div class="actions"><button id="save-draft" class="secondary">Qoralamani saqlash</button><button id="publish" class="primary">Saytga chiqarish ↗</button></div></div><div id="notice" class="notice" role="status" hidden></div><section id="editor"></section></main>
+ </div>
+</div>
+<dialog id="media-dialog"><div class="dialog-header"><div><h2>Media kutubxonasi</h2><p>Rasm tanlang yoki yangisini yuklang.</p></div><button id="close-media" class="secondary" aria-label="Yopish">×</button></div><label class="upload-drop">+ Rasm yuklash · 8 MB gacha<input id="upload-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label><p id="media-status" role="status"></p><div id="media-grid" class="media-grid"></div></dialog>
+</body></html>

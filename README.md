@@ -34,3 +34,19 @@ Brauzerda http://127.0.0.1:4173 ni oching. Statik hosting uchun repository ildiz
 - UZ/RU tarjimalari, til tanlovi URL va lokal xotirada saqlanadi.
 - Mahalliylashtirilgan qidiruv, katalog, galereya va murojaat fayllari.
 - Yangi tipografika, statistik kartalar va mobil uslublar.
+
+## 4-versiya: CMS va admin panel
+- Admin sahifasi: `/admin.html` (lokal serverda `/admin` ham ishlaydi).
+- `cms-fields.js` saytdagi matn, rasm, havola va accessibility izohlarini bog‘laydi. `cms-model.js` katalog hamda xodimlar kabi dinamik ro‘yxatlarni boshqaradi.
+- Frontend faqat Supabase publishable kalitdan foydalanadi; secret/service_role ishlatilmaydi. RLS orqali mehmonlar faqat published kontentni o‘qiydi; faqat ruxsat etilgan administratorlar draft/published qatorlarini o‘zgartiradi va media yuklaydi.
+- Supabase loyihasida avval `supabase/schema.sql` va keyin `supabase/seed.sql` bajariladi.
+- Authentication → Users bo‘limida administratorning tasdiqlangan email va parolli hisobini yarating. So‘ng SQL Editor orqali administrator huquqini bering (emailni kerak bo‘lsa almashtiring):
+  ```sql
+  insert into public.ormon_admins (user_id)
+  select id from auth.users where lower(email) = lower('jasurbekjalilov111@gmail.com')
+  on conflict do nothing;
+  ```
+- `cms-config.js` fayliga Project URL va publishable API key yoziladi. Bu ochiq client konfiguratsiyasi; hech qachon secret key yozmang.
+- Rasm kutubxonasida faqat saytga e’lon qilishga ruxsat etilgan ommaviy rasmlarni yuklang: bucket ochiq o‘qish uchun mo‘ljallangan.
+- Admin qoralamasida o‘zgartiring, so‘ng “Saytga chiqarish” tugmasi bilan nashr qiling. Bir vaqtning o‘zida boshqa administrator tahrirlagan bo‘lsa, revision tekshiruvi ustma-ust yozishdan himoya qiladi.
+- Sayt bazaga ulana olmasa, o‘rnatilgan ikki tilli kontent ishlashda davom etadi. Murojaat shakli hozircha tayyor fayl yuklash rejimida qolgan.
