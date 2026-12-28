@@ -17,7 +17,7 @@ test("all referenced assets exist",async()=>{
   const sources=[...html.matchAll(/(?:src|href)="((?:assets\/|styles\.css|app\.js)[^"]*)"/g)].map(m=>m[1]);
   sources.push(...[...css.matchAll(/url\((assets\/[^)]+)\)/g)].map(m=>m[1]));
   sources.push(...[...plants,...seasons,...gallery].map(i=>"assets/"+i.image+".webp"));
-  for(const source of new Set(sources))await access(new URL("../"+source,import.meta.url));
+  for(const source of new Set(sources))await access(new URL("../"+source.split("?")[0],import.meta.url));
 });
 test("server delivers HTML, CSS, JS, imagery and rejects missing files",async()=>{
   const child=spawn(process.execPath,["server.js"],{cwd:new URL("../",import.meta.url),env:{...process.env,PORT:"4192"},stdio:["ignore","pipe","pipe"]});

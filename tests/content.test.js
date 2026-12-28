@@ -7,3 +7,5 @@ test("search is case insensitive and trims",()=>assert.equal(filterItems(plants,
 test("apostrophe variants normalize",()=>assert.equal(filterItems(plants,"Barchasi","qayrag'och").length,1));
 test("no result",()=>assert.deepEqual(filterItems(team,"Barchasi","xyz"),[]));
 test("gallery categories and map layers",()=>{assert.equal(filterItems(gallery,"Hudud").length,3); assert.equal(layers.length,3);});
+test("plant cards have meaningful metadata",()=>assert.ok(plants.every(p=>p.latin&&p.form&&p.purpose)));
+test("team details and map layer status",()=>{assert.ok(team.every(t=>t.details));assert.ok(layers.every(l=>l.status&&l.icon));});

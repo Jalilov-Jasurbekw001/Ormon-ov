@@ -1,4 +1,5 @@
-import { plants, seasons, team, gallery, layers, filterItems } from "./content.js";
+import { plants, seasons, team, gallery, layers, filterItems, siteSections, notices } from "./content.js";
+import { icon, hydrateIcons } from "./icons.js";
 const $ = id => document.getElementById(id);
 const element = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -7,65 +8,142 @@ const element = (tag, className, text) => {
   return node;
 };
 const photo = (name, alt) => {
-  const img = element("img"); img.src = "assets/"+name+".webp"; img.alt=alt; img.loading="lazy"; img.width=768; img.height=512; return img;
+  const img = element("img");img.src="assets/"+name+".webp";img.alt=alt;img.loading="lazy";img.decoding="async";img.width=768;img.height=432;return img;
 };
-const dialog=$("detail-dialog");
-let lastFocus;
-function showDetail(item, type){
-  lastFocus=document.activeElement;
-  const area=$("dialog-content"); area.replaceChildren();
-  if(item.image) area.append(photo(item.image,item.name+" — namunaviy tasvir"));
+const button = (label, className, handler, glyph) => {
+  const b=element("button",className,label);b.type="button";if(glyph)b.append(icon(glyph));b.addEventListener("click",handler);return b;
+};
+hydrateIcons();
+const dialog=$("detail-dialog"),searchDialog=$("site-search-dialog");
+let lastFocus, galleryIndex=-1, closingForNavigation=false;
+function plantSpecs(item){
+  const dl=element("dl","plant-specs");
+  for(const [label,value] of [["Turi",item.form],["Maqsad",item.purpose],["Zaxira","Tasdiqlanadi"],["Narx","So‘rov asosida"]]){
+    const group=element("div");group.append(element("dt","",label),element("dd","",value));dl.append(group);
+  }
+  return dl;
+}
+function updateMessageCount(){$("message-count").textContent=$("message-input").value.length+" / 2000";}
+function inquire(item){
+  if(dialog.open){closingForNavigation=true;dialog.close();}
+  const form=$("contact-form");form.elements.subject.value="Ko‘chatlar haqida";
+  form.elements.message.value=item.name+" ko‘chati haqida: mavjudligi, o‘lchami va narxi bo‘yicha ma’lumot olmoqchiman.";
+  updateMessageCount();document.getElementById("contact").scrollIntoView({behavior:"smooth"});form.elements.name.focus({preventScroll:true});
+}
+function showDetail(item,type){
+  if(!dialog.open) lastFocus=document.activeElement;
+  const area=$("dialog-content");area.replaceChildren();
+  if(item.image)area.append(photo(item.image,item.name+" — namunaviy tasvir"));
   const body=element("div","dialog-body");
-  const heading=element("h2","",item.name); heading.id="dialog-title";
+  if(item.category)body.append(element("div","dialog-meta",item.category+(item.latin?" · "+item.latin:"")));
+  const heading=element("h2","",item.name);heading.id="dialog-title";
   body.append(heading,element("p","",item.details||item.description||"Namunaviy tasvir. Xo‘jalikning haqiqiy fotosurati emas."));
   if(type==="plant"){
-    const link=element("a","btn primary","Ko‘chat haqida murojaat");link.href="#contact";
-    link.addEventListener("click",()=>{dialog.close();$("contact-form").elements.subject.value="Ko‘chatlar haqida";$("contact-form").elements.message.value=item.name+" ko‘chati haqida ma’lumot olmoqchiman.";});
-    body.append(link);
+    body.append(plantSpecs(item),button("So‘rov tayyorlash","btn primary",()=>inquire(item),"arrow"));
   }
-  area.append(body);dialog.showModal();
+  if(type==="gallery"){
+    galleryIndex=gallery.indexOf(item);
+    const nav=element("div","lightbox-nav");
+    nav.append(button("‹ Oldingi","btn primary",()=>showDetail(gallery[(galleryIndex+gallery.length-1)%gallery.length],"gallery")),
+      element("span","small muted",(galleryIndex+1)+" / "+gallery.length),
+      button("Keyingi ›","btn primary",()=>showDetail(gallery[(galleryIndex+1)%gallery.length],"gallery")));
+    body.append(nav);
+  }else galleryIndex=-1;
+  area.append(body);if(!dialog.open)dialog.showModal();
 }
 dialog.querySelector(".dialog-close").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
-dialog.addEventListener("close",()=>lastFocus?.focus());
-function setupFilter(items, filterId, listId, render, searchId){
+dialog.addEventListener("close",()=>{if(!closingForNavigation)lastFocus?.focus();closingForNavigation=false;galleryIndex=-1;});
+dialog.addEventListener("keydown",e=>{if(galleryIndex<0)return;if(e.key==="ArrowRight")showDetail(gallery[(galleryIndex+1)%gallery.length],"gallery");if(e.key==="ArrowLeft")showDetail(gallery[(galleryIndex+gallery.length-1)%gallery.length],"gallery");});
+function setupFilter(items,filterId,listId,render,searchId,resultId){
   let category="Barchasi";
-  const bar=$(filterId),list=$(listId),search=searchId?$(searchId):null;
+  const bar=$(filterId),list=$(listId),search=searchId?$(searchId):null,resultCount=$(resultId);
   function update(){
     const result=filterItems(items,category,search?.value);
     list.replaceChildren(...result.map(render));
-    if(!result.length)list.append(element("p","empty","Hozircha mos natija topilmadi."));
+    if(resultCount)resultCount.textContent=result.length+" / "+items.length+" ta natija";
+    if(!result.length){const empty=element("div","empty");empty.append(element("p","","Mos natija topilmadi."),button("Filtrni tozalash","text-button",()=>{category="Barchasi";if(search)search.value="";bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent===category)));update();}));list.append(empty);}
   }
   for(const label of ["Barchasi",...new Set(items.map(item=>item.category))]){
-    const button=element("button","filter",label);button.type="button";button.setAttribute("aria-pressed",String(label===category));
-    button.addEventListener("click",()=>{category=label;bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));update();});
-    bar.append(button);
+    const b=button(label,"filter",()=>{category=label;bar.querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn===b)));update();});
+    b.setAttribute("aria-pressed",String(label===category));bar.append(b);
   }
   search?.addEventListener("input",update);update();
 }
 setupFilter(plants,"plant-filters","plant-list",item=>{
-  const article=element("article","item-card"), media=element("div","item-media");media.append(photo(item.image,item.name+" — namunaviy tasvir"),element("span","tag",item.category));article.append(media);
-  const body=element("div","item-body");body.append(element("h3","",item.name),element("p","",item.description),element("span","small muted","Mavjudligi tasdiqlanadi"));
-  const button=element("button","btn primary","Batafsil ↗");button.type="button";button.addEventListener("click",()=>showDetail(item,"plant"));body.append(button);article.append(body);return article;
-},"plant-search");
+  const article=element("article","item-card"),media=element("div","item-media");
+  media.append(photo(item.image,item.name+" — namunaviy tasvir"),element("span","tag",item.category));article.append(media);
+  const body=element("div","item-body"),heading=element("div","item-title");
+  heading.append(element("h3","",item.name),element("span","plant-latin",item.latin));
+  body.append(heading,element("p","",item.description),plantSpecs(item));
+  const actions=element("div","item-actions");
+  actions.append(button("Batafsil","text-button",()=>showDetail(item,"plant"),"arrow"),button("So‘rov yuborish","btn primary",()=>inquire(item),"arrow"));
+  actions.lastElementChild.textContent="So‘rov tayyorlash";actions.lastElementChild.append(icon("arrow"));
+  body.append(actions);article.append(body);return article;
+},"plant-search","plant-result");
 $("season-list").append(...seasons.map(item=>{
-  const card=element("article","season-card");card.append(photo(item.image,item.name),element("span","period",item.period),element("h3","",item.name),element("p","",item.description));return card;
+  const card=element("article","season-card");card.append(photo(item.image,item.name+" — namunaviy tasvir"),element("span","period",item.period),element("h3","",item.name),element("p","",item.description));return card;
 }));
 setupFilter(team,"team-filters","team-list",item=>{
-  const card=element("article","team-card");card.append(element("span","avatar","♧"),element("h3","",item.name),element("p","",item.description));return card;
-},"team-search");
+  const card=element("article","team-card"),avatar=element("span","avatar");avatar.append(icon("user"));
+  card.append(avatar,element("span","team-category",item.category),element("h3","",item.name),element("p","",item.description));
+  const footer=element("div","team-card-footer");footer.append(element("span","","Ish yo‘nalishi"),button("Batafsil","",()=>showDetail(item,"team"),"arrow"));card.append(footer);return card;
+},"team-search","team-result");
 setupFilter(gallery,"gallery-filters","gallery-list",item=>{
-  const button=element("button","gallery-card");button.type="button";const caption=element("span","gallery-caption");caption.append(element("span","",item.name),element("span","","↗"));button.append(photo(item.image,item.name+" — namunaviy tasvir"),caption);button.addEventListener("click",()=>showDetail(item,"gallery"));return button;
-});
+  const b=button("","gallery-card",()=>showDetail(item,"gallery")),caption=element("span","gallery-caption"),labels=element("span");
+  labels.append(element("span","",item.name),element("small","gallery-category",item.category));caption.append(labels,icon("expand"));b.append(photo(item.image,item.name+" — namunaviy tasvir"),caption);return b;
+},null,"gallery-result");
 layers.forEach((layer,index)=>{
-  const button=element("button","layer",layer.name);button.type="button";button.setAttribute("aria-pressed",String(index===0));
-  button.addEventListener("click",()=>{$("map-controls").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));$("map-title").textContent=layer.name;$("map-description").textContent=layer.description;document.querySelector(".map-art").dataset.layer=layer.shape;});
-  $("map-controls").append(button);
+  const b=button("","layer",()=>{$("map-controls").querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn===b)));$("map-title").textContent=layer.name;$("map-description").textContent=layer.description;});
+  b.append(icon(layer.icon),element("span","",layer.name),element("span","layer-status",layer.status));b.setAttribute("aria-pressed",String(index===0));$("map-controls").append(b);
 });
+const mapExpand=$("map-expand"),mapView=document.querySelector(".map-view");
+function expandMap(expanded){
+  mapView.classList.toggle("expanded",expanded);mapExpand.replaceChildren(icon(expanded?"check":"expand"),document.createTextNode(expanded?" Yopish":" Kengaytirish"));
+  mapExpand.setAttribute("aria-label",expanded?"Xaritani yopish":"Xaritani kengaytirish");mapExpand.setAttribute("aria-expanded",String(expanded));mapExpand.focus();
+}
+mapExpand.addEventListener("click",()=>expandMap(!mapView.classList.contains("expanded")));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mapView.classList.contains("expanded"))expandMap(false);});
 $("compare-range").addEventListener("input",e=>$("compare").style.setProperty("--split",e.target.value+"%"));
+$("compare-reset").addEventListener("click",()=>{$("compare-range").value="50";$("compare").style.setProperty("--split","50%");});
 const menu=$("menu"),nav=$("nav-links");
+function closeMenu(){menu.setAttribute("aria-expanded","false");nav.classList.remove("open");}
 menu.addEventListener("click",()=>{const open=menu.getAttribute("aria-expanded")!=="true";menu.setAttribute("aria-expanded",String(open));nav.classList.toggle("open",open);});
-nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{menu.setAttribute("aria-expanded","false");nav.classList.remove("open");}));
+nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+const navLinks=[...nav.querySelectorAll("a")],navSections=navLinks.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+function trackScroll(){
+  const marker=window.scrollY+160;let current=navSections[0];
+  for(const section of navSections){if(section.offsetTop<=marker)current=section;}
+  navLinks.forEach(a=>{if(a.getAttribute("href")==="#"+current.id)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");});
+  $("back-to-top").classList.toggle("visible",window.scrollY>550);
+}
+let ticking=false;window.addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{trackScroll();ticking=false;});}},{passive:true});trackScroll();
+$("back-to-top").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+function setupPreference(id,className){
+  const b=$(id);
+  let active=false;try{active=localStorage.getItem("ormon-"+className)==="1";}catch{}
+  function apply(){document.documentElement.classList.toggle(className,active);b.setAttribute("aria-pressed",String(active));}
+  b.addEventListener("click",()=>{active=!active;apply();try{localStorage.setItem("ormon-"+className,active?"1":"0");}catch{}});apply();
+}
+setupPreference("font-toggle","large-text");setupPreference("contrast-toggle","high-contrast");
+const siteSearch=$("site-search-input");
+function updateSiteSearch(){
+  const entries=[...siteSections,...plants.map(item=>({...item,plant:item}))];
+  const matches=filterItems(entries,"Barchasi",siteSearch.value);
+  const results=$("site-search-results");results.replaceChildren();
+  for(const item of matches){
+    const b=button("","search-result",()=>{searchDialog.close();if(item.plant){showDetail(item.plant,"plant");}else document.querySelector(item.href).scrollIntoView({behavior:"smooth"});});
+    const label=element("div");label.append(element("strong","",item.name),element("small","",item.description));b.append(label,icon("arrow"));results.append(b);
+  }
+  if(!matches.length)results.append(element("p","empty","Qidiruv bo‘yicha natija topilmadi."));
+}
+$("site-search-button").addEventListener("click",()=>{closeMenu();siteSearch.value="";updateSiteSearch();searchDialog.showModal();siteSearch.focus();});
+searchDialog.querySelector(".dialog-close").addEventListener("click",()=>searchDialog.close());
+searchDialog.addEventListener("click",e=>{if(e.target===searchDialog)searchDialog.close();});
+siteSearch.addEventListener("input",updateSiteSearch);
+document.querySelectorAll("[data-notice]").forEach(b=>b.addEventListener("click",()=>showDetail(notices[b.dataset.notice],"notice")));
+$("message-input").addEventListener("input",updateMessageCount);
 $("contact-form").addEventListener("submit",event=>{
   event.preventDefault();const data=new FormData(event.currentTarget);
   const message=["ELEKTRON MUROJAAT","F.I.Sh.: "+data.get("name"),"Telefon: "+data.get("phone"),"Mavzu: "+data.get("subject"),"",data.get("message"),"","Bu hujjat sayt orqali tayyorlangan, serverga yuborilmagan."].join("\n");

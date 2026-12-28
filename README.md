@@ -23,3 +23,9 @@ Brauzerda http://127.0.0.1:4173 ni oching. Statik hosting uchun repository ildiz
 
 ## Testlar
 `npm run check` — JavaScript sintaksisi va katalog filtrlari unit-testlari.
+
+## 2-versiya
+- Global sayt qidiruvi, faol navigatsiya, kontrast va matn o‘lchami sozlamalari.
+- Katalogda tur, maqsad va tasdiqlanish holati; so‘rov shaklini tayyorlash.
+- Fotogalereyada klaviatura orqali oldingi/keyingi rasm, xarita ma’lumot paneli va taqqoslash slayderi.
+- Rasmlar sun’iy yaratilgan. Geografik chegaralar va rasmiy hujjatlar tasdiqlanmagan. Sinov versiyasi qidiruv tizimlari indeksidan chiqarilgan.
