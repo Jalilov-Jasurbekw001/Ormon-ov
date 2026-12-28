@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 const root=fileURLToPath(new URL(".",import.meta.url));
-const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".webp":"image/webp",".svg":"image/svg+xml"};
+const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".webp":"image/webp",".svg":"image/svg+xml",".png":"image/png"};
 createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,"http://localhost");

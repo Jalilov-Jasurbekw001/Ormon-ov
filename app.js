@@ -1,3 +1,4 @@
+import {initMotion,scrollToTarget,animateMenu} from "./motion.js";
 import {validCount,validDate,latestFirst,population} from "./publications.js";
 import { filterItems } from "./content.js";
 import { getPublished } from "./cms-api.js";
@@ -45,7 +46,7 @@ function inquire(item){
   if(dialog.open){closingForNavigation=true;dialog.close();}
   const form=$("contact-form");form.elements.subject.value="Ko‘chatlar haqida";
   form.elements.message.value=language==="ru"?"Прошу уточнить наличие, размер и стоимость саженцев: "+t(item.name)+".":item.name+" ko‘chati haqida: mavjudligi, o‘lchami va narxi bo‘yicha ma’lumot olmoqchiman.";
-  updateMessageCount();document.getElementById("contact").scrollIntoView({behavior:"smooth"});form.elements.name.focus({preventScroll:true});
+  updateMessageCount();scrollToTarget(document.getElementById("contact"));form.elements.name.focus({preventScroll:true});
 }
 function showDetail(item,type){
   if(!dialog.open) lastFocus=document.activeElement;
@@ -156,19 +157,20 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mapView.classList.c
 $("compare-range").addEventListener("input",e=>$("compare").style.setProperty("--split",e.target.value+"%"));
 $("compare-reset").addEventListener("click",()=>{$("compare-range").value="50";$("compare").style.setProperty("--split","50%");});
 const menu=$("menu"),nav=$("nav-links");
-function closeMenu(){menu.setAttribute("aria-expanded","false");nav.classList.remove("open");}
-menu.addEventListener("click",()=>{const open=menu.getAttribute("aria-expanded")!=="true";menu.setAttribute("aria-expanded",String(open));nav.classList.toggle("open",open);});
+function closeMenu(){if(!nav.classList.contains("open"))return;menu.setAttribute("aria-expanded","false");nav.classList.remove("open");animateMenu(nav,false);}
+menu.addEventListener("click",()=>{const open=menu.getAttribute("aria-expanded")!=="true";menu.setAttribute("aria-expanded",String(open));nav.classList.toggle("open",open);animateMenu(nav,open);});
 nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){closeMenu();menu.focus();}});
+document.addEventListener("click",e=>{if(nav.classList.contains("open")&&!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
 const navLinks=[...nav.querySelectorAll("a")],navSections=navLinks.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
 function trackScroll(){
-  const marker=window.scrollY+160;let current=navSections[0];
+  const marker=window.scrollY+(document.querySelector("header")?.offsetHeight||110)+52;let current=navSections[0];
   for(const section of navSections){if(section.offsetTop<=marker)current=section;}
   navLinks.forEach(a=>{if(a.getAttribute("href")==="#"+current.id)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");});
   $("back-to-top").classList.toggle("visible",window.scrollY>550);
 }
 let ticking=false;window.addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{trackScroll();ticking=false;});}},{passive:true});trackScroll();
-$("back-to-top").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+$("back-to-top").addEventListener("click",()=>scrollToTarget(0));
 function setupPreference(id,className){
   const b=$(id);
   let active=false;try{active=localStorage.getItem("ormon-"+className)==="1";}catch{}
@@ -182,7 +184,7 @@ function updateSiteSearch(){
   const matches=filterItems(entries,"Barchasi",siteSearch.value,t);
   const results=$("site-search-results");results.replaceChildren();
   for(const item of matches){
-    const b=button("","search-result",()=>{searchDialog.close();if(item.plant){showDetail(item.plant,"plant");}else document.querySelector(item.href).scrollIntoView({behavior:"smooth"});});
+    const b=button("","search-result",()=>{searchDialog.close();if(item.plant){showDetail(item.plant,"plant");}else scrollToTarget(document.querySelector(item.href));});
     const label=element("div");label.append(element("strong","",item.name),element("small","",item.description));b.append(label,icon("arrow"));results.append(b);
   }
   if(!matches.length)results.append(element("p","empty","Qidiruv bo‘yicha natija topilmadi."));
@@ -199,3 +201,5 @@ $("contact-form").addEventListener("submit",event=>{
   const url=URL.createObjectURL(new Blob([message],{type:"text/plain;charset=utf-8"}));const a=element("a");a.href=url;a.download=language==="ru"?"obrashchenie.txt":"murojaat.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$("form-status").textContent=t("Murojaat fayli tayyorlandi. Serverga yuborilmadi.");
 });
 $("year").textContent=String(new Date().getFullYear());
+
+initMotion();

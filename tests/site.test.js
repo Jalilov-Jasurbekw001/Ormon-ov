@@ -23,7 +23,7 @@ test("server delivers HTML, CSS, JS, imagery and rejects missing files",async()=
   const child=spawn(process.execPath,["server.js"],{cwd:new URL("../",import.meta.url),env:{...process.env,PORT:"4192"},stdio:["ignore","pipe","pipe"]});
   try{
     await Promise.race([once(child.stdout,"data"),once(child,"exit").then(()=>{throw Error("server exited");})]);
-    for(const [path,type] of [["/","text/html"],["/styles.css","text/css"],["/app.js","text/javascript"],["/assets/team.webp","image/webp"]]){
+    for(const [path,type] of [["/","text/html"],["/styles.css","text/css"],["/app.js","text/javascript"],["/assets/team.webp","image/webp"],["/assets/uzbekistan-emblem.png","image/png"],["/vendor/gsap.min.js","text/javascript"],["/vendor/lenis.min.js","text/javascript"],["/vendor/lenis.css","text/css"],["/motion.js","text/javascript"]]){
       const response=await fetch("http://127.0.0.1:4192"+path);assert.equal(response.status,200);assert.ok(response.headers.get("content-type").startsWith(type));assert.ok((await response.arrayBuffer()).byteLength>0);
     }
     assert.equal((await fetch("http://127.0.0.1:4192/nonexistent")).status,404);

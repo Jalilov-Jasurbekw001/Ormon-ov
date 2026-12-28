@@ -56,3 +56,6 @@ Admin panelda Hayvonot dunyosi, Biotexnik tadbirlar, Yangiliklar va Bajarilgan i
 Amaldagi CMS uchun `supabase/upgrade-wildlife-publications.sql` avvalgi yozuvlarni saqlab yangi bo‘limlarni qo‘shadi.
 
 Davlat gerbi tasviri: [O‘zbekiston Respublikasi Milliy statistika qo‘mitasi](https://stat.uz/uz/state-emblem-uz), [asl PNG](https://stat.uz/img/ramzlar/gerb_p82678.png). Veb-sahifada kichik o‘lchamga moslashtirilgan.
+
+### Motion and navigation
+GSAP 3.13.0 and ScrollTrigger 3.13.0 (GreenSock standard license, preserved in distributed files) and Lenis 1.3.11 (MIT, see vendor/lenis-LICENSE.txt) are self-hosted from their npm distribution builds. The page uses one animation clock, native touch behavior, progressive fallback, reduced-motion support and nested scroll protection. No third-party CDN is required.
