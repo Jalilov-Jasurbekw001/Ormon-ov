@@ -270,3 +270,12 @@ html[lang=ru] .layer-status{font-size:.66rem}
 @media(max-width:600px){.wildlife-section{padding-top:45px}.wildlife-photo{min-height:250px}.population-panel{padding:25px}.direction-grid,.publication-grid{grid-template-columns:1fr;gap:12px}.publication-empty{padding:15px}.publication-body,.direction-grid article{padding:20px}}
 
 @media(min-width:1050px) and (max-width:1450px){.nav nav:not(.open),html[lang=ru] .nav nav:not(.open){display:flex;position:static;flex-direction:row;align-items:center;max-height:none;overflow:visible;box-shadow:none;padding:0;gap:12px;background:transparent}.nav nav:not(.open) a,html[lang=ru] .nav nav:not(.open) a{display:none;border:0;padding:18px 0;font-size:.76rem;white-space:normal}.nav nav:not(.open) a:is([href="#wildlife"],[href="#biotech"],[href="#news"],[href="#work"],[href="#nursery"]){display:block}}
+
+/* Official state emblem and institution name, header only. */
+.nav .brand{gap:13px;align-items:center;min-width:0}
+.nav .brand img{width:54px;height:55px;object-fit:contain;flex:none;border-radius:0;background:transparent}
+.nav .brand span{display:grid;gap:4px;min-width:0}
+.nav .brand strong,html[lang=ru] .nav .brand strong{font-size:1.04rem;line-height:1.15;letter-spacing:-.023em;max-width:none;color:var(--green)}
+.nav .brand small,html[lang=ru] .nav .brand small{font-size:.77rem;line-height:1.35;max-width:260px;color:var(--muted);font-weight:600}
+@media(max-width:700px){.nav .brand{gap:9px;flex-shrink:1}.nav .brand img{width:45px;height:46px}.nav .brand strong,html[lang=ru] .nav .brand strong{font-size:.91rem}.nav .brand small,html[lang=ru] .nav .brand small{font-size:.66rem;max-width:200px}.nav .brand span{gap:3px}}
+@media(max-width:360px){.nav .brand img{width:38px;height:39px}.nav .brand strong,html[lang=ru] .nav .brand strong{font-size:.85rem}.nav .brand small,html[lang=ru] .nav .brand small{font-size:.62rem}}

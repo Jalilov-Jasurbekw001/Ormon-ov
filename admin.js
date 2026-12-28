@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const btn=(label,fn,cls='secondary')=>{const b=make('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 let account=null,working=defaults(),rows={},dirty=false,active='overview',busy=false,selectMedia=null,mediaCache=null;
-const defaultAssets=['wildlife','hero','team','landscape','planting','nursery','compare-before','compare-after','desert','desert-trees'].map(x=>({url:'assets/'+x+'.webp',name:x+'.webp'}));defaultAssets.push({name:'favicon.svg',url:'assets/favicon.svg'});
+const defaultAssets=['wildlife','hero','team','landscape','planting','nursery','compare-before','compare-after','desert','desert-trees'].map(x=>({url:'assets/'+x+'.webp',name:x+'.webp'}));defaultAssets.push({name:'favicon.svg',url:'assets/favicon.svg'},{name:'O‘zbekiston davlat gerbi',url:'assets/uzbekistan-emblem.png'});
 const nav=[['overview','▦','Umumiy ko‘rinish'],...Object.entries(sections).map(([id,label],i)=>[id,['⚙','☷','⌂','▥','◉','◈','▤','✓','◉','⌖','◐','♧','◴','♙','▧','✉','▤','⌕'][i]||'▤',label]),['media','▧','Media kutubxonasi']];
 const markDirty=()=>{dirty=true;updateButtons();};
 function notice(text,error=false){$('notice').hidden=!text;$('notice').textContent=text;$('notice').classList.toggle('error',error);}

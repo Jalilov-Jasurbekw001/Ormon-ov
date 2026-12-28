@@ -54,3 +54,5 @@ Brauzerda http://127.0.0.1:4173 ni oching. Statik hosting uchun repository ildiz
 ### Ovchilik va nashrlar
 Admin panelda Hayvonot dunyosi, Biotexnik tadbirlar, Yangiliklar va Bajarilgan ishlar bo‘limlari mavjud. Yangilik va tadbirlar sana bo‘yicha tartiblanadi; hayvonlar soni faqat hisob sanasi va manbasi bilan e’lon qilinadi. Bo‘sh hisob nol emas. Har tur bo‘yicha eng yangi hisob jami ko‘rsatkichda bir marta hisoblanadi. Haqiqiy hisobotlar admin tomonidan kiritiladi; namuna rasmlar haqiqiy joy yoki hayvonlar fotosurati emas.
 Amaldagi CMS uchun `supabase/upgrade-wildlife-publications.sql` avvalgi yozuvlarni saqlab yangi bo‘limlarni qo‘shadi.
+
+Davlat gerbi tasviri: [O‘zbekiston Respublikasi Milliy statistika qo‘mitasi](https://stat.uz/uz/state-emblem-uz), [asl PNG](https://stat.uz/img/ramzlar/gerb_p82678.png). Veb-sahifada kichik o‘lchamga moslashtirilgan.
