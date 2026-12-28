@@ -48,18 +48,19 @@ export function initMotion(){
       if(g){tick=time=>lenis?.raf(time*1000);g.ticker.add(tick);}
     }
     if(g){
+      const compact=window.matchMedia("(max-width: 700px)").matches;
       gsapContext=g.context(()=>{
         // Short intro and once-only reveals; nothing is hidden by default in CSS.
         if(window.scrollY<80&&!location.hash.replace('#home','')){
           g.fromTo('.hero-inner > .eyebrow, .hero-inner > h1, .hero-inner > p, .hero-inner > .actions',
-            {opacity:0.35,y:15},{opacity:1,y:0,duration:0.65,stagger:0.085,ease:'power2.out',clearProps:'opacity,transform'});
-          g.fromTo('.stats article',{opacity:0.45,y:12},{opacity:1,y:0,duration:0.55,stagger:0.08,delay:0.2,ease:'power2.out',clearProps:'opacity,transform'});
+            {opacity:compact?0.7:0.35,y:compact?10:15},{opacity:1,y:0,duration:compact?0.42:0.65,stagger:compact?0.045:0.085,ease:'power2.out',clearProps:'opacity,transform'});
+          g.fromTo('.stats article',{opacity:compact?0.75:0.45,y:compact?8:12},{opacity:1,y:0,duration:compact?0.4:0.55,stagger:0.08,delay:compact?0.08:0.2,ease:'power2.out',clearProps:'opacity,transform'});
         }
         if(st){
           for(const node of document.querySelectorAll('.section .heading-row, .wildlife-feature, .direction-grid, .publication-card, .about-media, .team-photo')){
             // Deep-link navigation and already-visible content should never be obscured.
             if(node.getBoundingClientRect().top<window.innerHeight+40)continue;
-            g.fromTo(node,{opacity:0.35,y:18},{opacity:1,y:0,duration:0.55,ease:'power2.out',clearProps:'opacity,transform',
+            g.fromTo(node,{opacity:compact?0.75:0.35,y:compact?8:18},{opacity:1,y:0,duration:compact?0.4:0.55,ease:'power2.out',clearProps:'opacity,transform',
               scrollTrigger:{trigger:node,start:'top 92%',once:true}});
           }
           st.refresh();
