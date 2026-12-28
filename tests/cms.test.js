@@ -25,3 +25,10 @@ test('fixed links and notices cannot be replaced by a different route',()=>{
  const d=defaults();d.collections.siteSections[0].href='javascript:alert(1)';
  assert.equal(mergeContent(d).collections.siteSections[0].href,'#home');
 });
+
+test('localized collection retains source language for search',async()=>{
+ const {filterItems}=await import('../content.js');
+ const items=localizeCollection(defaults(),'plants','ru');
+ assert.equal(filterItems(items,'Barchasi','saksovul').length,1);
+ assert.equal(filterItems(items,'Barchasi','саксаул').length,1);
+});

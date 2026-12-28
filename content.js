@@ -30,7 +30,7 @@ export const layers = [
 ];
 export function filterItems(items, category, query="", formatter=value=>value) {
   const normalize = value => String(value).toLocaleLowerCase("uz").replace(/[ʻ‘’ʼ`]/g,"'");
-  return items.filter(item => (category==="Barchasi" || item.category===category) && normalize([item.name,item.description,item.latin,formatter(item.name),formatter(item.description||"")].filter(Boolean).join(" ")).includes(normalize(query.trim())));
+  return items.filter(item => (category==="Barchasi" || item.category===category) && normalize([item.name,item.description,item.latin,item.uz?.name,item.uz?.description,item.ru?.name,item.ru?.description,formatter(item.name),formatter(item.description||"")].filter(Boolean).join(" ")).includes(normalize(query.trim())));
 }
 
 export const siteSections = [

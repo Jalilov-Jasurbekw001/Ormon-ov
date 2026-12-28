@@ -1,4 +1,4 @@
-import {connected,login,logout,verifyAdmin,getAdminContent,saveContent,uploadImage,listMedia} from './cms-api.js';
+import {connected,login,logout,verifyAdmin,checkDatabase,getAdminContent,saveContent,uploadImage,listMedia} from './cms-api.js';
 import {defaults,mergeContent,fields,sections,collections,fieldLabels,localizedKeys,safeImage,safeLink} from './cms-model.js';
 const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -93,4 +93,9 @@ $('login-form').addEventListener('submit',async e=>{e.preventDefault();const sub
 $('logout').addEventListener('click',async()=>{if(dirty&&!confirm('Saqlanmagan o‘zgarishlar yo‘qolishi mumkin. Chiqasizmi?'))return;await logout();location.reload();});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 if(!connected){$('login-status').textContent='Supabase ulanishi hali sozlanmagan.';$('login-form').querySelector('button').disabled=true;}
-else{try{await start(await verifyAdmin());}catch(e){await logout();}}
+else{
+  try{await start(await verifyAdmin());}catch(e){await logout();}
+  if(!$('login').hidden){
+    try{await checkDatabase();}catch(error){$('login-status').textContent=error.message;}
+  }
+}

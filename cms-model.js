@@ -44,7 +44,7 @@ export function mergeContent(input){
   return base;
 }
 export function localizeCollection(data,key,lang){
-  const list=data.collections[key].map(item=>{const copy={...item};for(const k of localizedKeys){if(lang==='ru'&&typeof item.ru?.[k]==='string')copy[k]=item.ru[k];}copy.image=safeImage(item.image);return copy;});
+  const list=data.collections[key].map(item=>{const copy={...item,uz:Object.fromEntries([...localizedKeys].map(k=>[k,item[k]||'']))};for(const k of localizedKeys){if(lang==='ru'&&typeof item.ru?.[k]==='string')copy[k]=item.ru[k];}copy.image=safeImage(item.image);return copy;});
   return key==='notices'?Object.fromEntries(list.map(i=>[i.id,i])):list;
 }
 export function applyContent(root,data,lang){

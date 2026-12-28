@@ -53,6 +53,7 @@ update public.ormon_content set data = '{"version":1,"fields":{"c1-content":{"uz
 insert into public.ormon_admins (user_id)
 select id from auth.users where lower(email)=lower('jasurbekjalilov111@gmail.com') and email_confirmed_at is not null
 on conflict (user_id) do nothing;
+notify pgrst, 'reload schema';
 commit;
 
 -- Verification: expect one published row and an administrator if the account exists.
