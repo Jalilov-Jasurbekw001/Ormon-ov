@@ -24,19 +24,19 @@ export const gallery = [
   {name:"Cho‘l manzarasi",category:"Hudud",image:"desert"}
 ];
 export const layers = [
-  {name:"Umumiy hudud",description:"3 006 gektar ajratilgan maydon",shape:"all",status:"3 006 ga",icon:"map"},
+  {name:"Umumiy hudud",description:"3 000+ gektar ajratilgan maydon",shape:"all",status:"3 000+ ga",icon:"map"},
   {name:"Ko‘chatxona",description:"Ko‘chat yetishtirish uchun ajratilgan yo‘nalish",shape:"nursery",status:"Kutilmoqda",icon:"sprout"},
   {name:"Yashil maydonlar",description:"Ko‘kalamzorlashtirish yo‘nalishi",shape:"green",status:"Kutilmoqda",icon:"tree"}
 ];
-export function filterItems(items, category, query="") {
+export function filterItems(items, category, query="", formatter=value=>value) {
   const normalize = value => String(value).toLocaleLowerCase("uz").replace(/[ʻ‘’ʼ`]/g,"'");
-  return items.filter(item => (category==="Barchasi" || item.category===category) && normalize(item.name+" "+(item.description||"")).includes(normalize(query.trim())));
+  return items.filter(item => (category==="Barchasi" || item.category===category) && normalize([item.name,item.description,item.latin,formatter(item.name),formatter(item.description||"")].filter(Boolean).join(" ")).includes(normalize(query.trim())));
 }
 
 export const siteSections = [
   {name:"Bosh sahifa",description:"Xo‘jalik haqida umumiy ma’lumot va ko‘rsatkichlar",href:"#home"},
   {name:"Biz haqimizda",description:"Missiya, rivojlanish va tabiatni muhofaza qilish",href:"#about"},
-  {name:"Hudud xaritasi",description:"3 006 gektar hudud va xarita qatlamlari",href:"#territory"},
+  {name:"Hudud xaritasi",description:"3 000+ gektar hudud va xarita qatlamlari",href:"#territory"},
   {name:"Ko‘chatlar katalogi",description:"Namuna ko‘chat turlari va qidiruv",href:"#nursery"},
   {name:"Mavsumiy ishlar",description:"Bahor, yoz, kuz va qishdagi faoliyat",href:"#seasons"},
   {name:"Jamoamiz",description:"20 nafar xodim va ish yo‘nalishlari",href:"#team"},

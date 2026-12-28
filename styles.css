@@ -186,3 +186,48 @@ p{line-height:1.65}
 .team-photo img{aspect-ratio:2.6;object-position:center 43%}
 @media(max-width:700px){.team-photo img{aspect-ratio:1.95;object-position:center 44%}}
 @media(min-width:961px) and (max-width:1150px){.nav nav{gap:10px;font-size:.72rem}.nav{gap:10px}.brand{gap:7px}.brand img{width:40px;height:40px}}
+
+/* 3.0: bilingual navigation, refined typography and more deliberate surfaces. */
+:root{--paper:#f3f1e8;--white:#fffefa;--green:#164833;--deep:#103b2e;--ink:#20372b;--muted:#647365;--line:#e0e3d8;--gold:#e6c27d;--shadow:0 7px 28px #173b2410}
+.language-switch{display:flex;align-items:center;gap:2px;margin-left:5px;padding:2px;border:1px solid #ffffff38;border-radius:7px;background:#0d302455}
+.language-switch button{border:0;min-width:32px;min-height:22px;padding:3px 7px;background:transparent;font-size:.67rem;line-height:1.1;letter-spacing:.035em}
+.language-switch button[aria-pressed=true]{background:#f6f2e7;color:#17422d;box-shadow:0 1px 3px #071d1130}
+header{box-shadow:0 2px 16px #0c2c2110}
+.nav nav a{font-weight:600;transition:color .15s}
+.nav nav a[aria-current=location]:after{bottom:15px;height:2px;background:var(--green)}
+.hero{background-image:linear-gradient(90deg,#0c3025ef 0%,#153e30d1 31%,#173e316c 65%,#143b2a36 100%),url(assets/hero.webp)}
+.hero h1{font-size:clamp(2.8rem,4.6vw,4.9rem);font-weight:600;letter-spacing:-.041em}
+.hero h1 em{color:#e8eddb}
+.hero .capsule{color:#f6e5b9;border-color:#d8d6bd65;background:#0e312f36}
+.hero .capsule i{background:#edcf8c;box-shadow:0 0 0 3px #f3d48e20}
+.btn.gold{box-shadow:0 4px 18px #d5b46e30}
+.stat-number{white-space:nowrap;letter-spacing:-.025em}
+.stat-plus{font-family:Arial,sans-serif;color:#5d855c;font-size:.76em;vertical-align:8%;margin-left:2px}
+.stats article{border-radius:12px;box-shadow:0 8px 24px #16331d0e;background:linear-gradient(150deg,#fffefa,#fdfdf7)}
+.stats article:before{width:4px;background:linear-gradient(#82aa77,#c0cdaa)}
+.stat-top b{background:#e6f0df;color:#246247}
+.eyebrow:not(.capsule){display:inline-flex;gap:8px;align-items:center;letter-spacing:.13em}
+.eyebrow:not(.capsule):before{content:"";width:18px;height:1px;background:currentColor;opacity:.7}
+.dark .eyebrow{color:#e1bf87}
+.features article,.mission,.map-panel,.item-card,.team-card,.notice,.contact-form{border-color:#e0e3d8}
+.item-card,.gallery-card,.photo-card,.team-card{border-radius:13px}
+.item-media{overflow:hidden}
+.item-media img,.gallery-card img{transition:transform .38s ease}
+.item-card:hover .item-media img,.gallery-card:hover img{transform:scale(1.025)}
+.season-card{background:linear-gradient(165deg,#214e3b,#194332)}
+.team-card .avatar{background:linear-gradient(145deg,#e4ecda,#f1f4e8);border:1px solid #e2e7da}
+.footer-grid h3{color:#e7cc9c}
+html[lang=ru] .brand strong{font-size:.87rem;max-width:245px;line-height:1.2}
+html[lang=ru] .nav nav{gap:clamp(9px,1.1vw,18px);font-size:.77rem}
+html[lang=ru] .hero h1{font-size:clamp(2.5rem,4.15vw,4.5rem);max-width:900px}
+html[lang=ru] .stat-number small{font-size:.58em}
+html[lang=ru] .item-actions{flex-wrap:wrap}
+html[lang=ru] .item-actions .btn{white-space:normal}
+html[lang=ru] .footer-grid .brand strong{max-width:none}
+html[lang=ru] .layer{font-size:.75rem}
+html[lang=ru] .layer-status{font-size:.66rem}
+@media(max-width:1180px){html[lang=ru] .nav-actions .menu{display:grid}html[lang=ru] .nav nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--white);padding:12px 24px;flex-direction:column;align-items:stretch;gap:0;box-shadow:var(--shadow)}html[lang=ru] .nav nav.open{display:flex}html[lang=ru] .nav nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:.92rem}}
+@media(max-width:700px){.hero h1{font-size:clamp(2.4rem,8.2vw,3.5rem)}html[lang=ru] .hero h1{font-size:clamp(2.23rem,7.3vw,3.4rem)}html[lang=ru] .brand strong{font-size:.69rem;max-width:177px}html[lang=ru] .brand small{font-size:.54rem}.top-tools{gap:3px}.top-location{max-width:55%}.language-switch{margin-left:2px}.language-switch button{min-width:28px;padding:3px 5px}.stat-number{white-space:normal}.stats article{box-shadow:0 4px 14px #183d2410}.eyebrow:not(.capsule){font-size:.67rem}.eyebrow:not(.capsule):before{width:12px}}
+@media(prefers-reduced-motion:reduce){.item-media img,.gallery-card img{transition:none}}
+
+@media(max-width:700px){.nav .brand{min-width:0;flex-shrink:1}.nav .brand span{min-width:0}.nav-actions{flex-shrink:0}}

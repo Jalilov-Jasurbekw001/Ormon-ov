@@ -1,14 +1,25 @@
 import { plants, seasons, team, gallery, layers, filterItems, siteSections, notices } from "./content.js";
 import { icon, hydrateIcons } from "./icons.js";
+import { translate, languageFrom, translateDocument } from "./translations.js";
+let storedLanguage="uz";try{storedLanguage=localStorage.getItem("ormon-language")||"uz";}catch{}
+const language=languageFrom(location.href,storedLanguage);
+const t=text=>translate(text,language);
+document.documentElement.lang=language;
+translateDocument(document,language);
+for(const btn of document.querySelectorAll("[data-lang]")){
+  btn.setAttribute("aria-pressed",String(btn.dataset.lang===language));
+  btn.addEventListener("click",()=>{if(btn.dataset.lang===language)return;try{localStorage.setItem("ormon-language",btn.dataset.lang);}catch{}const url=new URL(location.href);url.searchParams.set("lang",btn.dataset.lang);location.assign(url.href);});
+}
+try{localStorage.setItem("ormon-language",language);}catch{}
 const $ = id => document.getElementById(id);
 const element = (tag, className, text) => {
   const node = document.createElement(tag);
   if(className) node.className = className;
-  if(text !== undefined) node.textContent = text;
+  if(text !== undefined) node.textContent = t(text);
   return node;
 };
 const photo = (name, alt) => {
-  const img = element("img");img.src="assets/"+name+".webp";img.alt=alt;img.loading="lazy";img.decoding="async";img.width=768;img.height=432;return img;
+  const img = element("img");img.src="assets/"+name+".webp";img.alt=t(alt);img.loading="lazy";img.decoding="async";img.width=768;img.height=432;return img;
 };
 const button = (label, className, handler, glyph) => {
   const b=element("button",className,label);b.type="button";if(glyph)b.append(icon(glyph));b.addEventListener("click",handler);return b;
@@ -27,15 +38,15 @@ function updateMessageCount(){$("message-count").textContent=$("message-input").
 function inquire(item){
   if(dialog.open){closingForNavigation=true;dialog.close();}
   const form=$("contact-form");form.elements.subject.value="Ko‘chatlar haqida";
-  form.elements.message.value=item.name+" ko‘chati haqida: mavjudligi, o‘lchami va narxi bo‘yicha ma’lumot olmoqchiman.";
+  form.elements.message.value=language==="ru"?"Прошу уточнить наличие, размер и стоимость саженцев: "+t(item.name)+".":item.name+" ko‘chati haqida: mavjudligi, o‘lchami va narxi bo‘yicha ma’lumot olmoqchiman.";
   updateMessageCount();document.getElementById("contact").scrollIntoView({behavior:"smooth"});form.elements.name.focus({preventScroll:true});
 }
 function showDetail(item,type){
   if(!dialog.open) lastFocus=document.activeElement;
   const area=$("dialog-content");area.replaceChildren();
-  if(item.image)area.append(photo(item.image,item.name+" — namunaviy tasvir"));
+  if(item.image)area.append(photo(item.image,t(item.name)+" — "+t("Namunaviy tasvir")));
   const body=element("div","dialog-body");
-  if(item.category)body.append(element("div","dialog-meta",item.category+(item.latin?" · "+item.latin:"")));
+  if(item.category)body.append(element("div","dialog-meta",t(item.category)+(item.latin?" · "+item.latin:"")));
   const heading=element("h2","",item.name);heading.id="dialog-title";
   body.append(heading,element("p","",item.details||item.description||"Namunaviy tasvir. Xo‘jalikning haqiqiy fotosurati emas."));
   if(type==="plant"){
@@ -59,10 +70,10 @@ function setupFilter(items,filterId,listId,render,searchId,resultId){
   let category="Barchasi";
   const bar=$(filterId),list=$(listId),search=searchId?$(searchId):null,resultCount=$(resultId);
   function update(){
-    const result=filterItems(items,category,search?.value);
+    const result=filterItems(items,category,search?.value,t);
     list.replaceChildren(...result.map(render));
-    if(resultCount)resultCount.textContent=result.length+" / "+items.length+" ta natija";
-    if(!result.length){const empty=element("div","empty");empty.append(element("p","","Mos natija topilmadi."),button("Filtrni tozalash","text-button",()=>{category="Barchasi";if(search)search.value="";bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent===category)));update();}));list.append(empty);}
+    if(resultCount)resultCount.textContent=result.length+" / "+items.length+" "+t("ta natija");
+    if(!result.length){const empty=element("div","empty");empty.append(element("p","","Mos natija topilmadi."),button("Filtrni tozalash","text-button",()=>{category="Barchasi";if(search)search.value="";bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent===t(category))));update();}));list.append(empty);}
   }
   for(const label of ["Barchasi",...new Set(items.map(item=>item.category))]){
     const b=button(label,"filter",()=>{category=label;bar.querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn===b)));update();});
@@ -72,17 +83,16 @@ function setupFilter(items,filterId,listId,render,searchId,resultId){
 }
 setupFilter(plants,"plant-filters","plant-list",item=>{
   const article=element("article","item-card"),media=element("div","item-media");
-  media.append(photo(item.image,item.name+" — namunaviy tasvir"),element("span","tag",item.category));article.append(media);
+  media.append(photo(item.image,t(item.name)+" — "+t("Namunaviy tasvir")),element("span","tag",item.category));article.append(media);
   const body=element("div","item-body"),heading=element("div","item-title");
   heading.append(element("h3","",item.name),element("span","plant-latin",item.latin));
   body.append(heading,element("p","",item.description),plantSpecs(item));
   const actions=element("div","item-actions");
-  actions.append(button("Batafsil","text-button",()=>showDetail(item,"plant"),"arrow"),button("So‘rov yuborish","btn primary",()=>inquire(item),"arrow"));
-  actions.lastElementChild.textContent="So‘rov tayyorlash";actions.lastElementChild.append(icon("arrow"));
+  actions.append(button("Batafsil","text-button",()=>showDetail(item,"plant"),"arrow"),button("So‘rov tayyorlash","btn primary",()=>inquire(item),"arrow"));
   body.append(actions);article.append(body);return article;
 },"plant-search","plant-result");
 $("season-list").append(...seasons.map(item=>{
-  const card=element("article","season-card");card.append(photo(item.image,item.name+" — namunaviy tasvir"),element("span","period",item.period),element("h3","",item.name),element("p","",item.description));return card;
+  const card=element("article","season-card");card.append(photo(item.image,t(item.name)+" — "+t("Namunaviy tasvir")),element("span","period",item.period),element("h3","",item.name),element("p","",item.description));return card;
 }));
 setupFilter(team,"team-filters","team-list",item=>{
   const card=element("article","team-card"),avatar=element("span","avatar");avatar.append(icon("user"));
@@ -91,16 +101,16 @@ setupFilter(team,"team-filters","team-list",item=>{
 },"team-search","team-result");
 setupFilter(gallery,"gallery-filters","gallery-list",item=>{
   const b=button("","gallery-card",()=>showDetail(item,"gallery")),caption=element("span","gallery-caption"),labels=element("span");
-  labels.append(element("span","",item.name),element("small","gallery-category",item.category));caption.append(labels,icon("expand"));b.append(photo(item.image,item.name+" — namunaviy tasvir"),caption);return b;
+  labels.append(element("span","",item.name),element("small","gallery-category",item.category));caption.append(labels,icon("expand"));b.append(photo(item.image,t(item.name)+" — "+t("Namunaviy tasvir")),caption);return b;
 },null,"gallery-result");
 layers.forEach((layer,index)=>{
-  const b=button("","layer",()=>{$("map-controls").querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn===b)));$("map-title").textContent=layer.name;$("map-description").textContent=layer.description;});
+  const b=button("","layer",()=>{$("map-controls").querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn===b)));$("map-title").textContent=t(layer.name);$("map-description").textContent=t(layer.description);});
   b.append(icon(layer.icon),element("span","",layer.name),element("span","layer-status",layer.status));b.setAttribute("aria-pressed",String(index===0));$("map-controls").append(b);
 });
 const mapExpand=$("map-expand"),mapView=document.querySelector(".map-view");
 function expandMap(expanded){
-  mapView.classList.toggle("expanded",expanded);mapExpand.replaceChildren(icon(expanded?"check":"expand"),document.createTextNode(expanded?" Yopish":" Kengaytirish"));
-  mapExpand.setAttribute("aria-label",expanded?"Xaritani yopish":"Xaritani kengaytirish");mapExpand.setAttribute("aria-expanded",String(expanded));mapExpand.focus();
+  mapView.classList.toggle("expanded",expanded);mapExpand.replaceChildren(icon(expanded?"check":"expand"),document.createTextNode(" "+t(expanded?"Yopish":"Kengaytirish")));
+  mapExpand.setAttribute("aria-label",t(expanded?"Xaritani yopish":"Xaritani kengaytirish"));mapExpand.setAttribute("aria-expanded",String(expanded));mapExpand.focus();
 }
 mapExpand.addEventListener("click",()=>expandMap(!mapView.classList.contains("expanded")));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mapView.classList.contains("expanded"))expandMap(false);});
@@ -130,7 +140,7 @@ setupPreference("font-toggle","large-text");setupPreference("contrast-toggle","h
 const siteSearch=$("site-search-input");
 function updateSiteSearch(){
   const entries=[...siteSections,...plants.map(item=>({...item,plant:item}))];
-  const matches=filterItems(entries,"Barchasi",siteSearch.value);
+  const matches=filterItems(entries,"Barchasi",siteSearch.value,t);
   const results=$("site-search-results");results.replaceChildren();
   for(const item of matches){
     const b=button("","search-result",()=>{searchDialog.close();if(item.plant){showDetail(item.plant,"plant");}else document.querySelector(item.href).scrollIntoView({behavior:"smooth"});});
@@ -146,7 +156,7 @@ document.querySelectorAll("[data-notice]").forEach(b=>b.addEventListener("click"
 $("message-input").addEventListener("input",updateMessageCount);
 $("contact-form").addEventListener("submit",event=>{
   event.preventDefault();const data=new FormData(event.currentTarget);
-  const message=["ELEKTRON MUROJAAT","F.I.Sh.: "+data.get("name"),"Telefon: "+data.get("phone"),"Mavzu: "+data.get("subject"),"",data.get("message"),"","Bu hujjat sayt orqali tayyorlangan, serverga yuborilmagan."].join("\n");
-  const url=URL.createObjectURL(new Blob([message],{type:"text/plain;charset=utf-8"}));const a=element("a");a.href=url;a.download="murojaat.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$("form-status").textContent="Murojaat fayli tayyorlandi. Serverga yuborilmadi.";
+  const message=[t("ELEKTRON MUROJAAT"),t("F.I.Sh.:")+" "+data.get("name"),t("Telefon:")+" "+data.get("phone"),t("Mavzu:")+" "+t(data.get("subject")),"",data.get("message"),"",t("Bu hujjat sayt orqali tayyorlangan, serverga yuborilmagan.")].join("\n");
+  const url=URL.createObjectURL(new Blob([message],{type:"text/plain;charset=utf-8"}));const a=element("a");a.href=url;a.download=language==="ru"?"obrashchenie.txt":"murojaat.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$("form-status").textContent=t("Murojaat fayli tayyorlandi. Serverga yuborilmadi.");
 });
 $("year").textContent=String(new Date().getFullYear());
