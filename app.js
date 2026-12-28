@@ -1,3 +1,4 @@
+import {validCount,validDate,latestFirst,population} from "./publications.js";
 import { filterItems } from "./content.js";
 import { getPublished } from "./cms-api.js";
 import { defaults, mergeContent, localizeCollection, applyContent, safeImage } from "./cms-model.js";
@@ -10,7 +11,7 @@ document.documentElement.lang=language;
 translateDocument(document,language);
 let cms=defaults();
 try{const row=await getPublished();if(row){cms=mergeContent(row.data);applyContent(document,cms,language);}}catch(error){console.warn('CMS is unavailable; bundled content is shown.',error.message);}
-const [plants,seasons,team,gallery,layers,siteSections,notices]=['plants','seasons','team','gallery','layers','siteSections','notices'].map(key=>localizeCollection(cms,key,language));
+const [plants,seasons,team,gallery,layers,siteSections,notices,wildlife,biotech,news,work]=['plants','seasons','team','gallery','layers','siteSections','notices','wildlife','biotech','news','work'].map(key=>localizeCollection(cms,key,language));
 for(const btn of document.querySelectorAll("[data-lang]")){
   btn.setAttribute("aria-pressed",String(btn.dataset.lang===language));
   btn.addEventListener("click",()=>{if(btn.dataset.lang===language)return;try{localStorage.setItem("ormon-language",btn.dataset.lang);}catch{}const url=new URL(location.href);url.searchParams.set("lang",btn.dataset.lang);location.assign(url.href);});
@@ -54,6 +55,12 @@ function showDetail(item,type){
   if(item.category)body.append(element("div","dialog-meta",t(item.category)+(item.latin?" · "+item.latin:"")));
   const heading=element("h2","",item.name);heading.id="dialog-title";
   body.append(heading,element("p","",item.details||item.description||item.imageCredit||""));
+  if(['wildlife','biotech','news','work'].includes(type)){
+    if(validDate(item.date))body.append(element("p","publication-meta",t(type==="wildlife"?"Hisob sanasi":"Sana")+": "+displayDate(item.date)));
+    if(type==="wildlife"&&validCount(item.count)!==null)body.append(element("p","publication-meta",t("Taxminiy soni")+": "+numberFormat.format(validCount(item.count))));
+    if(item.source)body.append(element("p","publication-meta",t("Manba")+": "+item.source));
+    if(item.imageCredit)body.append(element("p","publication-meta",item.imageCredit));
+  }
   if(type==="plant"){
     body.append(plantSpecs(item),button("So‘rov tayyorlash","btn primary",()=>inquire(item),"arrow"));
   }
@@ -71,6 +78,33 @@ dialog.querySelector(".dialog-close").addEventListener("click",()=>dialog.close(
 dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
 dialog.addEventListener("close",()=>{if(!closingForNavigation)lastFocus?.focus();closingForNavigation=false;galleryIndex=-1;});
 dialog.addEventListener("keydown",e=>{if(galleryIndex<0)return;if(e.key==="ArrowRight")showDetail(gallery[(galleryIndex+1)%gallery.length],"gallery");if(e.key==="ArrowLeft")showDetail(gallery[(galleryIndex+gallery.length-1)%gallery.length],"gallery");});
+const numberFormat=new Intl.NumberFormat(language==='ru'?'ru-RU':'uz-UZ');
+const displayDate=value=>validDate(value)?new Intl.DateTimeFormat(language==='ru'?'ru-RU':'uz-UZ',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z')):'';
+const pop=population(wildlife);
+$('wildlife-total').textContent=pop.total===null?'—':numberFormat.format(pop.total);
+$('wildlife-summary').textContent=pop.total===null?t('Hozircha hisob kiritilmagan'):t('Hisobi kiritilgan turlar')+': '+pop.counted+' / '+pop.latest.length;
+function publicationCard(item,type){
+  const card=element('article','publication-card');
+  if(item.image){const fig=element('figure','publication-image');fig.append(photo(item.image,item.name));if(item.imageCredit)fig.append(element('figcaption','',item.imageCredit));card.append(fig);}
+  const body=element('div','publication-body');
+  const meta=[item.category,displayDate(item.date)].filter(Boolean).join(' · ');
+  if(meta)body.append(element('span','publication-meta',meta));
+  body.append(element('h3','',item.name));
+  if(type==='wildlife'){
+    if(item.latin)body.append(element('p','latin',item.latin));
+    const count=validCount(item.count);
+    body.append(element('strong','species-count',count===null?'—':numberFormat.format(count)),element('span','publication-meta',count===null?'Hozircha hisob kiritilmagan':'Taxminiy soni'));
+    if(item.source)body.append(element('p','publication-meta',t('Manba')+': '+item.source));
+  }
+  if(item.description)body.append(element('p','',item.description));
+  if(item.details||item.description||item.image||type==='wildlife')body.append(button('Batafsil','text-button publication-link',()=>showDetail(item,type),'arrow'));
+  card.append(body);return card;
+}
+for(const [key,items] of [['wildlife',pop.latest],['biotech',latestFirst(biotech)],['news',latestFirst(news)],['work',latestFirst(work)]]){
+  $(key+'-list').replaceChildren(...items.map(item=>publicationCard(item,key)));
+  $(key+'-empty').hidden=items.length>0;
+}
+
 function setupFilter(items,filterId,listId,render,searchId,resultId){
   let category="Barchasi";
   const bar=$(filterId),list=$(listId),search=searchId?$(searchId):null,resultCount=$(resultId);
@@ -144,7 +178,7 @@ function setupPreference(id,className){
 setupPreference("font-toggle","large-text");setupPreference("contrast-toggle","high-contrast");
 const siteSearch=$("site-search-input");
 function updateSiteSearch(){
-  const entries=[...siteSections,...plants.map(item=>({...item,plant:item}))];
+  const entries=[...siteSections,...plants.map(item=>({...item,plant:item})),...[[wildlife,"#wildlife"],[biotech,"#biotech"],[news,"#news"],[work,"#work"]].flatMap(([items,href])=>items.map(item=>({...item,href})))];
   const matches=filterItems(entries,"Barchasi",siteSearch.value,t);
   const results=$("site-search-results");results.replaceChildren();
   for(const item of matches){

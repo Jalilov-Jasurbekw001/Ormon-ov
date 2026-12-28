@@ -50,3 +50,7 @@ Brauzerda http://127.0.0.1:4173 ni oching. Statik hosting uchun repository ildiz
 - Rasm kutubxonasida faqat saytga e’lon qilishga ruxsat etilgan ommaviy rasmlarni yuklang: bucket ochiq o‘qish uchun mo‘ljallangan.
 - Admin qoralamasida o‘zgartiring, so‘ng “Saytga chiqarish” tugmasi bilan nashr qiling. Bir vaqtning o‘zida boshqa administrator tahrirlagan bo‘lsa, revision tekshiruvi ustma-ust yozishdan himoya qiladi.
 - Sayt bazaga ulana olmasa, o‘rnatilgan ikki tilli kontent ishlashda davom etadi. Murojaat shakli hozircha tayyor fayl yuklash rejimida qolgan.
+
+### Ovchilik va nashrlar
+Admin panelda Hayvonot dunyosi, Biotexnik tadbirlar, Yangiliklar va Bajarilgan ishlar bo‘limlari mavjud. Yangilik va tadbirlar sana bo‘yicha tartiblanadi; hayvonlar soni faqat hisob sanasi va manbasi bilan e’lon qilinadi. Bo‘sh hisob nol emas. Har tur bo‘yicha eng yangi hisob jami ko‘rsatkichda bir marta hisoblanadi. Haqiqiy hisobotlar admin tomonidan kiritiladi; namuna rasmlar haqiqiy joy yoki hayvonlar fotosurati emas.
+Amaldagi CMS uchun `supabase/upgrade-wildlife-publications.sql` avvalgi yozuvlarni saqlab yangi bo‘limlarni qo‘shadi.

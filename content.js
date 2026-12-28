@@ -41,8 +41,16 @@ export const siteSections = [
   {name:"Mavsumiy ishlar",description:"Bahor, yoz, kuz va qishdagi faoliyat",href:"#seasons"},
   {name:"Jamoamiz",description:"20 nafar xodim va ish yo‘nalishlari",href:"#team"},
   {name:"Fotogalereya",description:"Ish jarayonlari va namunaviy rasmlar",href:"#gallery"},
-  {name:"E’lonlar va murojaatlar",description:"Ochiq ma’lumotlar hamda murojaat tayyorlash",href:"#contact"}
+  {name:"E’lonlar va murojaatlar",description:"Ochiq ma’lumotlar hamda murojaat tayyorlash",href:"#contact"},
+  {name:"Hayvonot dunyosi",description:"Hayvonlar hisobi va muhofaza",href:"#wildlife"},
+  {name:"Biotexnik tadbirlar",description:"Tadbirlar va natijalar",href:"#biotech"},
+  {name:"Yangiliklar",description:"Xo‘jalikning so‘nggi xabarlari",href:"#news"},
+  {name:"Bajarilgan ishlar",description:"Bajarilgan ishlar hisoboti",href:"#work"}
 ];
+export const wildlife = [];
+export const biotech = [];
+export const news = [];
+export const work = [];
 export const notices = {
   announcements: {name:"Rasmiy xabarlar va e’lonlar",description:"Hozircha tasdiqlangan rasmiy e’lon joylashtirilmagan. Yangiliklar tayyor bo‘lganda shu bo‘limda e’lon qilinadi."},
   reports: {name:"Ochiq ma’lumotlar va hisobotlar",description:"Hozircha yuklab olish uchun tasdiqlangan hujjatlar mavjud emas. Rasmiy PDF hisobotlar kiritilgandan so‘ng ushbu bo‘limda ko‘rinadi."}

@@ -4,7 +4,7 @@ import json
 p=Path('index.html')
 root=html.document_fromstring(p.read_text())
 fields=[]
-i=0
+i=max([int(e.get('data-cms')[1:]) for e in root.iter() if (e.get('data-cms') or '').startswith('c') and e.get('data-cms')[1:].isdigit()] or [0])
 def group(e):
  for a in [e,*e.iterancestors()]:
   if a.tag=='header':return 'header'
@@ -33,7 +33,7 @@ for e in root.iter():
    if v.strip() not in ['A+','UZ','RU','+','↗','*','0 / 2000']:
     field(e,'text',f't{idx}',v)
    idx+=1
-fields.append(dict(id='hero-background',selector='hero-background',group='home',kind='image',key='background',uz='assets/hero.webp'))
+fields.append(dict(id='hero-background',selector='hero-background',group='home',kind='image',key='background',uz='assets/wildlife.webp'))
 p.write_text(html.tostring(root,encoding='unicode',doctype='<!doctype html>',method='html')+'\n')
 Path('cms-fields.js').write_text('export const fields = '+json.dumps(fields,ensure_ascii=False,separators=(',',':'))+';\n')
 print(len(fields))

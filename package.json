@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check admin.js && node --check cms-api.js && node --check cms-config.js && node --check cms-model.js && node --check cms-fields.js && node --check app.js && node --check content.js && node --check icons.js && node --check translations.js && npm test",
+    "check": "node --check admin.js && node --check cms-api.js && node --check cms-config.js && node --check cms-model.js && node --check cms-fields.js && node --check publications.js && node --check app.js && node --check content.js && node --check icons.js && node --check translations.js && npm test",
     "start": "node server.js"
   },
   "engines": {

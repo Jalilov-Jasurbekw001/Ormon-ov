@@ -1,11 +1,12 @@
+import {validCount,validDate} from './publications.js';
 import {connected,login,logout,verifyAdmin,checkDatabase,getAdminContent,saveContent,uploadImage,listMedia} from './cms-api.js';
 import {defaults,mergeContent,fields,sections,collections,fieldLabels,localizedKeys,safeImage,safeLink} from './cms-model.js';
 const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const btn=(label,fn,cls='secondary')=>{const b=make('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 let account=null,working=defaults(),rows={},dirty=false,active='overview',busy=false,selectMedia=null,mediaCache=null;
-const defaultAssets=['hero','team','landscape','planting','nursery','compare-before','compare-after','desert','desert-trees'].map(x=>({url:'assets/'+x+'.webp',name:x+'.webp'}));defaultAssets.push({name:'favicon.svg',url:'assets/favicon.svg'});
-const nav=[['overview','▦','Umumiy ko‘rinish'],...Object.entries(sections).map(([id,label],i)=>[id,['⚙','☷','⌂','▥','◉','⌖','◐','♧','◴','♙','▧','✉','▤','⌕'][i],label]),['media','▧','Media kutubxonasi']];
+const defaultAssets=['wildlife','hero','team','landscape','planting','nursery','compare-before','compare-after','desert','desert-trees'].map(x=>({url:'assets/'+x+'.webp',name:x+'.webp'}));defaultAssets.push({name:'favicon.svg',url:'assets/favicon.svg'});
+const nav=[['overview','▦','Umumiy ko‘rinish'],...Object.entries(sections).map(([id,label],i)=>[id,['⚙','☷','⌂','▥','◉','◈','▤','✓','◉','⌖','◐','♧','◴','♙','▧','✉','▤','⌕'][i]||'▤',label]),['media','▧','Media kutubxonasi']];
 const markDirty=()=>{dirty=true;updateButtons();};
 function notice(text,error=false){$('notice').hidden=!text;$('notice').textContent=text;$('notice').classList.toggle('error',error);}
 function updateButtons(){$('save-draft').disabled=busy||!dirty;$('publish').disabled=busy;$('save-draft').textContent=dirty?'Qoralamani saqlash •':'Qoralamani saqlash';}
@@ -16,7 +17,7 @@ function textField(title,uz,ru,onChange,original=''){
  const cols=make('div','bilingual');for(const [lang,label,value] of [['uz','UZ · O‘zbekcha',uz],['ru','RU · Русский',ru]]){const l=make('label');l.append(make('span','',label),fieldInput(value,v=>onChange(lang,v),(original||uz||ru||'').length>70||title.includes('tavsif')||title.includes('ma’lumot')));cols.append(l);}wrapper.append(cols);return wrapper;
 }
 function singleField(title,value,onChange,type='text'){
- const wrapper=make('div','field');const l=make('label','',title);const input=fieldInput(value,onChange);if(type==='url')input.type='url';l.append(input);wrapper.append(l);return wrapper;
+ const wrapper=make('div','field');const l=make('label','',title);const input=fieldInput(value,onChange);if(type!=='text')input.type=type;if(type==='number'){input.min='0';input.max='1000000000';input.step='1';}l.append(input);wrapper.append(l);return wrapper;
 }
 function imageField(title,value,apply,optional=false){
  const wrap=make('div','field');wrap.append(make('div','field-title',title));const line=make('div','image-field');
@@ -25,7 +26,7 @@ function imageField(title,value,apply,optional=false){
 }
 function panel(title,subtitle){const wrap=make('article','panel'),head=make('div','panel-head'),left=make('div');left.append(make('h2','',title),make('p','',subtitle));head.append(left);wrap.append(head);return {wrap,head};}
 function renderOverview(){
- const grid=make('div','overview-grid');for(const [icon,num,label] of [['▤',fields.length,'Boshqariladigan sayt maydonlari'],['♙',working.collections.team.length,'Jamoa katalogidagi yozuvlar'],['♧',working.collections.plants.length,'Ko‘chat katalogidagi yozuvlar'],['▧',working.collections.gallery.length,'Galereya yozuvlari'],['◐',working.collections.seasons.length,'Mavsumiy faoliyat'],['↗',rows.published?.revision??0,'Nashr versiyasi']]){const card=make('article','metric');card.append(make('div','metric-icon',icon),make('strong','',num),make('p','',label));grid.append(card);}$('editor').append(grid);
+ const grid=make('div','overview-grid');for(const [icon,num,label] of [['▤',fields.length,'Boshqariladigan sayt maydonlari'],['◉',working.collections.wildlife.length,'Hayvonot dunyosi yozuvlari'],['▤',working.collections.news.length,'Yangiliklar'],['✓',working.collections.work.length,'Bajarilgan ishlar'],['◈',working.collections.biotech.length,'Biotexnik tadbirlar'],['♙',working.collections.team.length,'Jamoa katalogidagi yozuvlar'],['♧',working.collections.plants.length,'Ko‘chat katalogidagi yozuvlar'],['▧',working.collections.gallery.length,'Galereya yozuvlari'],['◐',working.collections.seasons.length,'Mavsumiy faoliyat'],['↗',rows.published?.revision??0,'Nashr versiyasi']]){const card=make('article','metric');card.append(make('div','metric-icon',icon),make('strong','',num),make('p','',label));grid.append(card);}$('editor').append(grid);
  const {wrap}=panel('Nashr holati','O‘zgarishlarni qoralamada saqlang yoki barcha bo‘limlarni birgalikda nashr qiling.');for(const [label,value] of [['Oxirgi nashr',rows.published?.updated_at?new Date(rows.published.updated_at).toLocaleString('uz-UZ'):'—'],['Qoralama versiyasi',rows.draft?.revision??'—'],['Ulanish','Supabase · faol'],['Kirish','Ruxsat berilgan administrator']]){const line=make('div','summary-line');line.append(make('span','',label),make('strong','',value));wrap.append(line);}$('editor').append(wrap);
  const links=panel('Bo‘limlar','Kerakli sahifa qismini tanlang.');const list=make('div','section-links');for(const [id,label] of Object.entries(sections))list.append(btn(label+' →',()=>navigate(id)));links.wrap.append(list);$('editor').append(links.wrap);
 }
@@ -48,7 +49,7 @@ function renderCollection(key){
  items.forEach((item,index)=>{
  const detail=make('details','collection-card');detail.dataset.item=item.id;const summary=make('summary');if(safeImage(item.image)){const im=make('img');im.src=safeImage(item.image);im.alt='';summary.append(im);}const name=make('span','',item.name||'Yangi yozuv');summary.append(name);detail.append(summary);
  const body=make('div','collection-fields');item.ru??={};for(const field of cfg.keys){if(field==='image'){body.append(imageField('Rasm',item.image,url=>item.image=url,true));continue;}if(localizedKeys.has(field)){body.append(textField(fieldLabels[field],item[field]||'',item.ru[field]||'',(lang,value)=>{if(lang==='uz'){item[field]=value;if(field==='name')name.textContent=value||'Yangi yozuv';}else item.ru[field]=value;}));}
- else body.append(singleField(fieldLabels[field]||field,item[field],v=>item[field]=v));}
+ else body.append(singleField(fieldLabels[field]||field,item[field],v=>item[field]=v,field==='count'?'number':field==='date'?'date':'text'));}
  if(canAdd){const actions=make('div','item-actions');const up=btn('↑ Yuqoriga',()=>{[items[index-1],items[index]]=[items[index],items[index-1]];markDirty();renderEditor();});up.disabled=index===0;const down=btn('↓ Pastga',()=>{[items[index+1],items[index]]=[items[index],items[index+1]];markDirty();renderEditor();});down.disabled=index===items.length-1;actions.append(up,down,btn('O‘chirish',()=>{if(confirm('Ushbu yozuvni o‘chirasizmi?')){items.splice(index,1);markDirty();renderEditor();}},'secondary danger'));body.append(actions);}
  detail.append(body);list.append(detail);
  });
@@ -63,7 +64,7 @@ $('close-media').addEventListener('click',()=>$('media-dialog').close());
 $('upload-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;$('upload-file').disabled=true;$('media-status').textContent='Yuklanmoqda…';try{const url=await uploadImage(file);mediaCache=null;$('media-status').textContent='Rasm muvaffaqiyatli yuklandi.';if(selectMedia){selectMedia(url);$('media-dialog').close();}else{renderMediaGrid($('media-grid'));if(active==='media')renderEditor();}}catch(error){$('media-status').textContent=error.message;}finally{$('upload-file').disabled=false;e.target.value='';}});
 function renderEditor(){
  $('editor').replaceChildren();if(active==='overview'){renderOverview();return;}if(active==='media'){const {wrap,head}=panel('Media kutubxonasi','Rasmlarni yuklang va sayt maydonlariga tanlang. Havolani nusxalash uchun rasmni bosing.');head.append(btn('+ Rasm yuklash',()=>openMedia(null),'primary'));const grid=make('div','media-grid');wrap.append(grid);$('editor').append(wrap);renderMediaGrid(grid);return;}
- renderFields(active);for(const [key,cfg] of Object.entries(collections))if(cfg.group===active)renderCollection(key);
+ const priority=['wildlife','biotech','news','work'].includes(active);if(!priority)renderFields(active);for(const [key,cfg] of Object.entries(collections))if(cfg.group===active)renderCollection(key);if(priority)renderFields(active);
 }
 function navigate(id){
  active=id;const label=nav.find(n=>n[0]===id)?.[2]||'Umumiy ko‘rinish';$('page-title').textContent=label;$('breadcrumb').textContent=label;$('page-description').textContent=id==='overview'?'Sayt ma’lumotlarini boshqaring va nashr qiling.':id==='media'?'Sayt rasmlarini boshqarish.':'Matn va rasmlarni yangilang, so‘ng qoralamani saqlang yoki nashr qiling.';for(const b of $('navigation').children){b.classList.toggle('active',b.dataset.page===id);b.setAttribute('aria-current',b.dataset.page===id?'page':'false');}document.querySelector('.sidebar').classList.remove('open');$('sidebar-toggle').setAttribute('aria-expanded','false');renderEditor();window.scrollTo({top:0});
@@ -72,7 +73,7 @@ for(const [id,icon,label] of nav){const b=btn('',()=>navigate(id));b.dataset.pag
 $('sidebar-toggle').addEventListener('click',()=>{const opened=document.querySelector('.sidebar').classList.toggle('open');$('sidebar-toggle').setAttribute('aria-expanded',String(opened));});
 function validate(){
  for(const f of fields){const val=working.fields[f.id];if(f.kind==='url'&&!safeLink(val))throw Error('Havolalar HTTPS bo‘lishi kerak: '+f.uz);}
- for(const [key,items] of Object.entries(working.collections))for(const item of items){if(!item.name?.trim()||!item.ru?.name?.trim())throw Error(collections[key].label+': nomini ikkala tilda kiriting.');}
+ for(const [key,items] of Object.entries(working.collections))for(const item of items){if(!item.name?.trim()||!item.ru?.name?.trim())throw Error(collections[key].label+': nomini ikkala tilda kiriting.');if(['biotech','news','work'].includes(key)&&!validDate(item.date))throw Error(collections[key].label+': haqiqiy sanani kiriting.');if(key==='wildlife'){if(item.count!==''&&item.count!=null&&validCount(item.count)===null)throw Error('Hayvonlar soni manfiy bo‘lmagan butun raqam bo‘lishi kerak.');if(validCount(item.count)!==null&&(!validDate(item.date)||!item.source?.trim()||!item.ru?.source?.trim()))throw Error('Hayvonlar soni kiritilsa, hisob sanasi va manbasini ikkala tilda kiriting.');}}
 }
 async function save(publish){
  if(busy)return;
